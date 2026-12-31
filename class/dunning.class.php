@@ -1052,12 +1052,15 @@ class Dunning
 		$withpenalties = ($this->formatTotals($totals, array('penalties', 'indemnity'), $outputlangs) !== '');	// A column only when something is due
 		$withlink = $this->canPayOnline();
 		$debits = 0;
+		$haslink = false;
 		$table = '<table border="1" cellpadding="4" style="border-collapse: collapse"><tr><th>'.$outputlangs->trans('Ref').'</th><th>'.$outputlangs->trans('DateDue').'</th>';
 		$table .= '<th>'.$outputlangs->trans('DunningDaysLate').'</th><th>'.$outputlangs->trans('AmountTTC').'</th><th>'.$outputlangs->trans('AlreadyPaid').'</th><th>'.$outputlangs->trans('RemainderToPay').'</th>';
 		$table .= ($withpenalties ? '<th>'.$outputlangs->trans('DunningPenaltiesColumn').'</th>' : '').'</tr>';
 		foreach ($group as $key => $row) {
 			$installment = ($row->installment !== '');	// Payment schedule: the installments reminded, not the whole invoice
-			$table .= '<tr><td>'.($withlink ? '<a href="'.dolPrintHTMLForAttributeUrl(getOnlinePaymentUrl(0, 'invoice', $row->ref)).'">'.dolPrintLabel($row->ref).'</a>' : dolPrintLabel($row->ref));
+			$payableonline = ($withlink && empty($row->debitinprogress));
+			$haslink = $haslink || $payableonline;
+			$table .= '<tr><td>'.($payableonline ? '<a href="'.dolPrintHTMLForAttributeUrl(getOnlinePaymentUrl(0, 'invoice', $row->ref)).'">'.dolPrintLabel($row->ref).'</a>' : dolPrintLabel($row->ref));
 			$table .= ($installment ? '<br>'.dolPrintLabel($outputlangs->transnoentitiesnoconv('DunningInstallmentOf', dol_print_date($row->refdate, 'day', 'tzserver', $outputlangs))) : '');
 			if (!empty($row->debitinprogress)) {	// Statement of account: the bank takes the money, not to pay by transfer
 				$table .= '<br>'.$outputlangs->trans('DunningDirectDebitInProgress');
@@ -1086,7 +1089,7 @@ class Dunning
 		return array(
 			'__DUNNING_LEVEL__' => $level->label,
 			'__DUNNING_DAYS_LATE__' => (string) $late,
-			'__DUNNING_INVOICES__' => $table.'</table>'.($withlink ? '<br>'.$outputlangs->trans('DunningPayOnline') : '').($debits ? '<br>'.$outputlangs->trans('DunningDirectDebitNoTransfer') : ''),
+			'__DUNNING_INVOICES__' => $table.'</table>'.($haslink ? '<br>'.$outputlangs->trans('DunningPayOnline') : '').($debits ? '<br>'.$outputlangs->trans('DunningDirectDebitNoTransfer') : ''),
 			'__DUNNING_TOTAL_REMAIN__' => $formatted,
 			'__DUNNING_PENALTIES__' => $this->formatTotals($totals, array('penalties'), $outputlangs, true),
 			'__DUNNING_INDEMNITY__' => $this->formatTotals($totals, array('indemnity'), $outputlangs, true),
