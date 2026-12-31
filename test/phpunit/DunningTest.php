@@ -637,6 +637,13 @@ class DunningTest extends CommonClassTest
 		foreach ($cases as $key => $case) {
 			$this->assertSame($case[3], array($rows[$ids[$key]]->remain, $rows[$ids[$key]]->refdate, $rows[$ids[$key]]->due), $key);
 		}
+		// The statement includes the entire outstanding balance, but ages the warranty separately.
+		$all = $dunning->getInvoices($this->savuser, dol_now(), array($socid), 0, 0, true);
+		$row = $all[$ids['warranty not due, all unpaid']];
+		$this->assertSame(120.0, $row->remain);
+		$aging = $dunning->getAging(array($row), dol_now());
+		$this->assertSame(6.0, $aging['aging_notdue']);
+		$this->assertSame(114.0, $aging['aging_30']);
 	}
 
 	/**

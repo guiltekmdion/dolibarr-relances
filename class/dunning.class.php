@@ -363,12 +363,15 @@ class Dunning
 			$paid = round((float) $obj->paid + (float) $obj->creditnotes + (float) $obj->deposits, $decimals);
 			$remain = round((float) $obj->total_ttc - $paid, $decimals);
 			$refdate = (int) $this->db->jdate($obj->refdate);
+			$parts = array();
 			if ($remain > 0 && (float) $obj->retained_warranty > 0 && $obj->retained_warranty_date_limit) {
 				// Like Facture::hasDelay(), the retained warranty is due at its own date: the rest is reminded first, then the warranty from its date
 				$warranty = $this->getRetainedWarranty($obj);
 				$warrantydate = (int) $this->db->jdate($obj->retained_warranty_date_limit);
 				if ($warranty > 0 && $remain <= $warranty) {
 					$refdate = max($refdate, $warrantydate);
+				} elseif ($warranty > 0 && $all) {
+					$parts = array(array($refdate, round($remain - $warranty, $decimals)), array(max($refdate, $warrantydate), $warranty));
 				} elseif ($warranty > 0 && $warrantydate > $today) {
 					$remain = round($remain - $warranty, $decimals);
 				}
@@ -379,7 +382,7 @@ class Dunning
 					'last_main_doc' => (string) $obj->last_main_doc, 'refdate' => $refdate, 'total_ttc' => (float) $obj->total_ttc, 'paid' => $paid, 'remain' => $remain,
 					'penaltysubject' => (!$obj->nopenalty && ($companies[$obj->fk_soc] ??= $this->isACompany($obj))), 'penaltyinvoice' => 0,
 					'currency' => $conf->currency, 'mc_rate' => 1.0, 'mc_total' => (float) $obj->total_ttc, 'mc_paid' => $paid, 'mc_remain' => $remain,
-					'installment' => '', 'installments' => array(), 'directdebit' => ((int) $obj->fk_mode_reglement == $this->getDirectDebitMode()));
+					'installment' => '', 'installments' => array(), 'parts' => $parts, 'directdebit' => ((int) $obj->fk_mode_reglement == $this->getDirectDebitMode()));
 				if ($obj->multicurrency_code && $obj->multicurrency_code != $conf->currency && (float) $obj->multicurrency_tx > 0) {	// Amounts in the currency of the invoice
 					$rows[(int) $obj->rowid] = array_merge($rows[(int) $obj->rowid], array('currency' => $obj->multicurrency_code, 'mc_rate' => (float) $obj->multicurrency_tx,
 						'mc_total' => (float) $obj->multicurrency_total_ttc, 'mc_remainbefore' => round((float) $obj->total_ttc - $paid, $decimals)));
@@ -1216,7 +1219,8 @@ class Dunning
 		$result = array('days' => $days, 'penalties' => 0.0, 'indemnity' => 0.0);
 		if ($days > 0 && $row->penaltysubject && empty($row->penaltyinvoice)) {	// Once invoiced, the penalties are asked by their own invoice
 			$penalties = 0.0;
-			foreach (empty($row->installments) ? array(array($row->refdate, $row->remain)) : $row->installments as $part) {	// With a payment schedule: each late installment from its date
+			$parts = !empty($row->installments) ? $row->installments : ($row->parts ?? array());
+			foreach ($parts ?: array(array($row->refdate, $row->remain)) as $part) {	// Schedule or retained warranty: each amount from its own date
 				$penalties += $part[1] * $this->getSetupNumber('DUNNING_PENALTY_RATE') / 100 * $this->daysLate($part[0], $now) / 365;
 			}
 			$result['penalties'] = (float) price2num($penalties, 'MT');
