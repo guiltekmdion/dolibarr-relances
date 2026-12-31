@@ -163,3 +163,5 @@ DunningRecordedLabel=Niveau de relance « %s » fait hors du module
 DunningAlreadyRecorded=Ce niveau est déjà noté pour cette facture
 DunningRecordCall=Noter un appel
 DunningRecordCallHelp=Un appel au client : il va dans l'historique et dans l'agenda, le niveau de relance ne change pas.
+DunningStatementRecipientMismatch=Impossible d’envoyer le relevé de compte : ses factures n’ont pas toutes les mêmes destinataires.
+DunningStateChanged=La facture ou ses destinataires ont changé depuis la sélection ; actualisez la liste avant l’envoi.

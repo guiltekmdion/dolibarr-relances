@@ -863,14 +863,18 @@ class Dunning
 			$sql = "SELECT 'i' as src, ec.element_id as id, ec.fk_c_type_contact as type, sp.email";
 			$sql .= " FROM ".$this->db->prefix()."element_contact as ec";
 			$sql .= " INNER JOIN ".$this->db->prefix()."socpeople as sp ON sp.rowid = ec.fk_socpeople";
+			$sql .= " INNER JOIN ".$this->db->prefix()."c_type_contact as tc ON tc.rowid = ec.fk_c_type_contact";
 			$sql .= " WHERE ec.element_id IN (".$this->db->sanitize(implode(',', array_map('intval', array_column($rows, 'id')))).")";
 			$sql .= " AND ec.fk_c_type_contact IN (".$this->db->sanitize(implode(',', array_map('intval', $types))).")";
+			$sql .= " AND ec.statut = 4 AND tc.element = 'facture' AND tc.source = 'external' AND tc.active = 1";
 			$sql .= " AND sp.statut = 1 AND sp.email <> ''";
 			$sql .= " UNION ALL SELECT 's', sc.fk_soc, sc.fk_c_type_contact, sp.email";
 			$sql .= " FROM ".$this->db->prefix()."societe_contacts as sc";
 			$sql .= " INNER JOIN ".$this->db->prefix()."socpeople as sp ON sp.rowid = sc.fk_socpeople";
+			$sql .= " INNER JOIN ".$this->db->prefix()."c_type_contact as tc ON tc.rowid = sc.fk_c_type_contact";
 			$sql .= " WHERE sc.entity IN (".getEntity('societe').") AND sc.fk_soc IN (".$this->db->sanitize(implode(',', array_map('intval', array_column($rows, 'socid')))).")";
 			$sql .= " AND sc.fk_c_type_contact IN (".$this->db->sanitize(implode(',', array_map('intval', $types))).")";
+			$sql .= " AND tc.element = 'facture' AND tc.source = 'external' AND tc.active = 1";
 			$sql .= " AND sp.statut = 1 AND sp.email <> ''";
 			$resql = $this->db->query($sql);
 			if (!$resql) {
@@ -886,9 +890,9 @@ class Dunning
 		foreach ($rows as $row) {
 			$type = ($row->next ? $row->next->fk_c_type_contact : 0);
 			if (!empty($emails['i'][$row->id][$type])) {
-				$recipients[$row->id] = $emails['i'][$row->id][$type];
+				$recipients[$row->id] = array_values(array_unique($emails['i'][$row->id][$type]));
 			} elseif (!empty($emails['s'][$row->socid][$type])) {
-				$recipients[$row->id] = $emails['s'][$row->socid][$type];
+				$recipients[$row->id] = array_values(array_unique($emails['s'][$row->socid][$type]));
 			} else {
 				$recipients[$row->id] = ($row->email ? array($row->email) : array());
 			}
@@ -1241,7 +1245,8 @@ class Dunning
 	 */
 	public function canSend(User $user)
 	{
-		return $user->hasRight('dunning', 'write') && (!getDolGlobalString('MAIN_USE_ADVANCED_PERMS') || $user->hasRight('facture', 'invoice_advance', 'send'));
+		return $user->hasRight('dunning', 'read') && $user->hasRight('dunning', 'write') && $user->hasRight('facture', 'lire') && $user->socid <= 0
+			&& (!getDolGlobalString('MAIN_USE_ADVANCED_PERMS') || $user->hasRight('facture', 'invoice_advance', 'send'));
 	}
 
 	/**
@@ -1261,12 +1266,23 @@ class Dunning
 			return -1;
 		}
 		foreach ($rows as $id => $other) {
-			if (!$other->due || $other->next->rowid != $row->next->rowid) {
+			if (!$other->due || $other->next->rowid != $row->next->rowid || $other->currency != $row->currency) {
 				unset($rows[$id]);
 			}
 		}
 
-		return array($row->id => $row) + $rows;
+		$rows = array($row->id => $row) + $rows;
+		$recipients = $this->getRecipients($rows);
+		if (!is_array($recipients)) {
+			return -1;
+		}
+		foreach ($rows as $id => $other) {
+			if (array_diff($recipients[$id], $recipients[$row->id]) || array_diff($recipients[$row->id], $recipients[$id])) {
+				unset($rows[$id]);
+			}
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -1294,9 +1310,11 @@ class Dunning
 	 * @param	User				$user		User sending
 	 * @param	array<int,stdClass>	$rows		Invoices with a next level, as returned by getInvoices()
 	 * @param	int					$forcegroup	1 = one email per customer and level whatever the level
+	 * @param	int					$now			Date of the run, now if 0
+	 * @param	bool				$automatic	True for the scheduled job
 	 * @return	int					Number of emails not sent (see errors), 0 if all sent, -1 if not allowed
 	 */
-	public function send(User $user, array $rows, $forcegroup = 0)
+	public function send(User $user, array $rows, $forcegroup = 0, $now = 0, $automatic = false)
 	{
 		global $langs;
 
@@ -1328,7 +1346,7 @@ class Dunning
 		$nbemails = 0;
 		$nbinvoices = 0;
 		foreach ($groups as $group) {	// Its queries (events read again, fetch, events recorded) are bounded by the emails of the day
-			$nb = $this->sendGroup($user, $group, $recipients);
+			$nb = $this->sendGroup($user, $group, $recipients, $now ?: dol_now(), $automatic);
 			if ($nb > 0) {
 				$nbemails++;
 				$nbinvoices += $nb;
@@ -1345,38 +1363,55 @@ class Dunning
 	 * @param	User					$user			User sending
 	 * @param	stdClass[]				$group			Invoices of the email, of one customer and one level, the oldest first
 	 * @param	array<int,string[]>		$recipients		Emails by id of invoice
+	 * @param	int						$now				Date of this run
+	 * @param	bool					$automatic		True for the scheduled job
 	 * @return	int						Number of invoices of the email sent, 0 if not sent (error added to errors, or level already sent)
 	 */
-	private function sendGroup(User $user, array $group, array $recipients)
+	private function sendGroup(User $user, array $group, array $recipients, $now, $automatic)
 	{
 		global $conf, $langs;
 
-		$level = $group[0]->next;
-		$sentcode = self::CODE_PREFIX.$level->rowid.self::CODE_SENT_SUFFIX;
-		// Events read again just before sending: another run or user may have sent this level since the invoices were read
-		$events = $this->getEvents(array_column($group, 'id'));
-		if (!is_array($events)) {
+		$selected = $group[0];
+		// Read the current balances, exclusions, payment promises and level history again immediately before sending.
+		$fresh = $this->getInvoices($user, $now, array($selected->socid), 0, count($group) == 1 ? $selected->id : 0);
+		if (!is_array($fresh)) {
 			$this->errors[] = implode(', ', array_column($group, 'ref')).': '.$this->error;
 			return 0;
 		}
-		$alreadysent = array();
-		foreach ($events as $event) {
-			foreach ($group as $row) {
-				if ($event->code == $sentcode && $event->fk_element == $row->id && $this->isSameInstallment($event, $row->installment)) {
-					$alreadysent[$row->id] = 1;
-				}
-			}
-		}
 		$tosend = array();
 		foreach ($group as $row) {
-			if (empty($alreadysent[$row->id])) {
-				$tosend[] = $row;
+			$current = $fresh[$row->id] ?? null;
+			if (!$current || !$current->due || !$current->next || $current->next->rowid != $row->next->rowid
+				|| $current->installment !== $row->installment || $current->currency !== $row->currency
+				|| $current->remain != $row->remain || $current->mc_remain != $row->mc_remain
+				|| $current->next->percustomer != $row->next->percustomer || $current->next->byhand != $row->next->byhand
+				|| $current->next->joinnotice != $row->next->joinnotice || $current->next->fk_email_template != $row->next->fk_email_template || ($automatic && !$current->auto)) {
+				$this->warnings[] = dolPrintLabel($row->ref.': '.$langs->transnoentitiesnoconv('DunningStateChanged'));
+				continue;
 			}
+			$tosend[] = $current;
 		}
 		if (empty($tosend)) {
 			return 0;
 		}
-		$group = $tosend;
+		$currentrecipients = $this->getRecipients($tosend);
+		if (!is_array($currentrecipients)) {
+			$this->errors[] = implode(', ', array_column($tosend, 'ref')).': '.$this->error;
+			return 0;
+		}
+		$group = array();
+		foreach ($tosend as $row) {
+			if (array_diff($recipients[$row->id], $currentrecipients[$row->id]) || array_diff($currentrecipients[$row->id], $recipients[$row->id])) {
+				$this->warnings[] = dolPrintLabel($row->ref.': '.$langs->transnoentitiesnoconv('DunningStateChanged'));
+				continue;
+			}
+			$group[] = $row;
+		}
+		if (empty($group)) {
+			return 0;
+		}
+		$level = $group[0]->next;
+		$sentcode = self::CODE_PREFIX.$level->rowid.self::CODE_SENT_SUFFIX;
 		$first = $group[0];
 		$refs = implode(', ', array_column($group, 'ref'));
 
@@ -1398,7 +1433,12 @@ class Dunning
 		$tpl = $this->getTemplate($level, $outputlangs, $user, (bool) $first->default_lang);
 		if (!is_object($tpl)) {
 			$langs->load('errors');
-			$this->errors[] = $refs.': '.dolPrintLabel($langs->transnoentitiesnoconv('ErrorFailedToFindEmailTemplate', $level->template_label));
+			$label = $level->template_label;
+			if ($label === '') {
+				// The template may have been deleted after selection; keep its former label for the error only.
+				$label = ($selected->next->fk_email_template == $level->fk_email_template && $selected->next->template_label !== '') ? $selected->next->template_label : (string) $level->fk_email_template;
+			}
+			$this->errors[] = $refs.': '.dolPrintLabel($langs->transnoentitiesnoconv('ErrorFailedToFindEmailTemplate', $label));
 			return 0;
 		}
 		if (!$first->default_lang && !empty($tpl->lang) && $tpl->lang != $outputlangs->defaultlang) {	// The table of the invoices in the language of the template
@@ -1462,7 +1502,29 @@ class Dunning
 			dol_include_once('/dunning/core/modules/societe/doc/pdf_dunningnotice.modules.php');
 			dol_include_once('/dunning/core/modules/societe/doc/pdf_dunningstatement.modules.php');
 			$notice = ($level->joinnotice == 2 ? new pdf_dunningstatement($this->db) : new pdf_dunningnotice($this->db));
-			if ($level->joinnotice != 2) {	// The formal notice asks for the invoices and the total of the email, the statement shows all
+			if ($level->joinnotice == 2) {
+				// A full statement must not disclose invoices to a contact selected for another invoice only.
+				$statementrows = $this->getInvoices($user, $now, array($first->socid), 0, 0, true);
+				if (!is_array($statementrows)) {
+					$this->errors[] = $refs.': '.$this->error;
+					return 0;
+				}
+				foreach ($statementrows as $row) {
+					$row->next = $level;	// Resolve every statement invoice for the contact type configured for this email.
+				}
+				$statementrecipients = $this->getRecipients($statementrows);
+				if (!is_array($statementrecipients)) {
+					$this->errors[] = $refs.': '.$this->error;
+					return 0;
+				}
+				foreach ($statementrecipients as $addresses) {
+					if (array_diff($addresses, $recipients[$first->id]) || array_diff($recipients[$first->id], $addresses)) {
+						$this->errors[] = dolPrintLabel($refs.': '.$langs->transnoentitiesnoconv('DunningStatementRecipientMismatch'));
+						return 0;
+					}
+				}
+				$notice->rows = $statementrows;
+			} else {
 				$notice->rows = $group;
 			}
 			$thirdparty = $invoice->thirdparty;
@@ -2169,16 +2231,22 @@ class Dunning
 		$langs->loadLangs(array('bills', 'dunning@dunning'));
 		$this->error = '';
 		$this->errors = array();
+		$this->output = '';
+		$this->warnings = array();
+		$this->missingfiles = array();
 		if ($this->isCoreJobEnabled()) {
 			$this->error = ($this->error ?: $langs->trans('DunningCoreJobEnabled', $langs->transnoentitiesnoconv('SendEmailsRemindersOnInvoiceDueDate')));
 			return 1;
 		}
-		if (!$user->hasRight('societe', 'client', 'voir')) {	// A run limited to some customers would look complete
+		if (!$this->canSend($user) || !$user->hasRight('societe', 'client', 'voir')) {	// A run limited to some customers would look complete
 			$this->error = $langs->trans('NotEnoughPermissions');
 			return 1;
 		}
 		if (!getDolGlobalInt('DUNNING_START_DATE')) {	// First run: nothing is sent for the past
-			dolibarr_set_const($this->db, 'DUNNING_START_DATE', (string) $now, 'chaine', 0, '', $conf->entity);
+			if (dolibarr_set_const($this->db, 'DUNNING_START_DATE', (string) $now, 'chaine', 0, '', $conf->entity) < 0) {
+				$this->error = $this->db->lasterror();
+				return 1;
+			}
 		}
 		$rows = $this->getInvoices($user, $now);
 		if (!is_array($rows)) {
@@ -2189,7 +2257,7 @@ class Dunning
 				unset($rows[$id]);
 			}
 		}
-		$result = ($rows ? $this->send($user, $rows) : 0);
+		$result = ($rows ? $this->send($user, $rows, 0, $now, true) : 0);
 		if ($result >= 0 && $this->missingfiles) {	// An email without the PDF of an invoice: an error of the job, seen in the list of the jobs
 			$this->errors = array_merge($this->errors, $this->missingfiles);
 			$result = count($this->errors);

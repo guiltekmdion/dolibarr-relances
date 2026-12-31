@@ -163,3 +163,5 @@ DunningRecordedLabel=Mahnstufe „%s“ außerhalb des Moduls versendet
 DunningAlreadyRecorded=Diese Mahnstufe ist für diese Rechnung bereits erfasst
 DunningRecordCall=Telefonat erfassen
 DunningRecordCallHelp=Ein Telefonat mit dem Kunden: Es wird in der Historie und im Kalender erfasst, die Mahnstufe bleibt unverändert.
+DunningStatementRecipientMismatch=Der Kontoauszug kann nicht versendet werden: Die darin enthaltenen Rechnungen haben nicht alle dieselben Empfänger.
+DunningStateChanged=Die Rechnung oder ihre Empfänger haben sich seit der Auswahl geändert. Aktualisieren Sie vor dem Versand die Liste.
