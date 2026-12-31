@@ -1798,13 +1798,33 @@ class Dunning
 			return -1;
 		}
 		$now = dol_now();
+		if (!$this->db->begin()) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		// Serialize penalty creation for the same invoice and re-read its current payment and penalty state.
+		$sql = "SELECT rowid FROM ".$this->db->prefix()."facture WHERE rowid = ".((int) $row->id);
+		$sql .= " AND entity IN (".getEntity('invoice', 0).") FOR UPDATE";
+		$resql = $this->db->query($sql);
+		if (!$resql || !$this->db->num_rows($resql)) {
+			$this->error = ($resql ? $langs->trans('ErrorRecordNotFound') : $this->db->lasterror());
+			$this->db->rollback();
+			return -1;
+		}
+		$fresh = $this->getInvoices($user, $now, array($row->socid), 0, $row->id);
+		if (!is_array($fresh) || !isset($fresh[$row->id])) {
+			$this->error = (is_array($fresh) ? $langs->trans('DunningNoPenalty') : $this->error);
+			$this->db->rollback();
+			return -1;
+		}
+		$row = $fresh[$row->id];
 		$amounts = $this->getPenalties($row, $now);
 		if ($row->penaltyinvoice || $amounts['penalties'] + $amounts['indemnity'] <= 0) {
 			$this->error = $langs->trans($row->penaltyinvoice ? 'DunningPenaltyInvoiceExists' : 'DunningNoPenalty');
+			$this->db->rollback();
 			return -1;
 		}
 
-		$this->db->begin();
 		$invoice = new Facture($this->db);
 		$invoice->socid = $row->socid;
 		$invoice->date = $now;

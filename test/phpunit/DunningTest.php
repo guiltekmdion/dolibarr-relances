@@ -1226,6 +1226,7 @@ class DunningTest extends CommonClassTest
 		$this->assertSame(-1, $dunning->createPenaltyInvoice($reader, $rows[$id]), 'The right to create invoices is needed');
 		$penaltyid = $dunning->createPenaltyInvoice($this->savuser, $rows[$id]);
 		$this->assertGreaterThan(0, $penaltyid, $dunning->error);
+		$this->assertSame(-1, $dunning->createPenaltyInvoice($this->savuser, $rows[$id]), 'Even a stale selection cannot create a second penalty invoice');
 		$penalty = new Facture($db);
 		$penalty->fetch($penaltyid);
 		$penalty->fetchObjectLinked($id, 'facture', $penaltyid, 'facture');
