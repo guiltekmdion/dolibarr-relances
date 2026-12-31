@@ -399,6 +399,32 @@ class DunningTest extends CommonClassTest
 	}
 
 	/**
+	 * A paid/disputed invoice or an invoice newly promised after selection is not reminded.
+	 * @return void
+	 */
+	public function testDunningRechecksSelectedInvoices()
+	{
+		$db = $this->savdb;
+		$hook = $this->captureMails();
+		$this->createLevels(array(0), array('percustomer' => 1));
+		$socid = $this->createCustomer('recheck@example.com');
+		$paid = $this->createInvoice($socid, -3);
+		$disputed = $this->createInvoice($socid, -3);
+		$promised = $this->createInvoice($socid, -3);
+		$partial = $this->createInvoice($socid, -3);
+		$open = $this->createInvoice($socid, -3);
+		$dunning = new Dunning($db);
+		$rows = $dunning->getInvoices($this->savuser, dol_now(), array($socid));
+		$this->addPayment($paid, 120);
+		$this->addPayment($partial, 20);
+		$this->assertTrue((bool) $db->query("UPDATE ".$db->prefix()."facture SET dispute_status = 1 WHERE rowid = ".((int) $disputed)));
+		$this->assertSame(1, $dunning->addPromise($this->savuser, array($rows[$promised]), dol_now(), ''));
+		$this->assertSame(0, $dunning->send($this->savuser, $rows), implode(', ', $dunning->errors));
+		$this->assertSame(array('recheck@example.com|(PROV'.$open.')'), $hook->mails);
+		$this->assertCount(4, $dunning->warnings);
+	}
+
+	/**
 	 * Rule 4: no reminder up to the promised day, then the next level
 	 *
 	 * @return void
@@ -677,6 +703,13 @@ class DunningTest extends CommonClassTest
 		$hook = $this->captureMails();
 		$this->assertSame(0, $dunning->send($user, array($rows[$ids['contact of the invoice']], $rows[$ids['default contact of the customer']]), 1));
 		$this->assertSame(array('invoice@example.com|(PROV'.$ids['contact of the invoice'].')', 'default@example.com|(PROV'.$ids['default contact of the customer'].')'), $hook->mails);
+		// A full statement containing invoices assigned to distinct contacts is not sent to either.
+		$this->assertTrue((bool) $db->query("UPDATE ".$db->prefix()."dunning_level SET joinnotice = 2 WHERE rowid = ".((int) reset($rows)->next->rowid)));
+		$other = $this->createInvoice($soca, -1);
+		$rows = $dunning->getInvoices($user, dol_now(), array($soca));
+		$this->assertSame(1, $dunning->send($user, array($rows[$other])));
+		$this->assertCount(2, $hook->mails);
+		$this->assertStringContainsString($this->savlangs->transnoentitiesnoconv('DunningStatementRecipientMismatch'), $dunning->errors[0]);
 	}
 
 	/**
@@ -754,6 +787,9 @@ class DunningTest extends CommonClassTest
 		$this->assertSame(1, $dunning->addPromise($this->savuser, array($rows[$ids['promised']]), dol_time_plus_duree(dol_now(), 5, 'd', 0, 'tzserver'), ''), $dunning->error);
 
 		$this->assertSame(array($ids['first'], $ids['second']), array_keys($dunning->getEmailGroup($this->savuser, $rows[$ids['first']])));
+		// The invoice tab must never send an additional group of another currency.
+		$this->assertTrue((bool) $this->savdb->query("UPDATE ".$this->savdb->prefix()."facture SET multicurrency_code = 'USD', multicurrency_tx = 1.1, multicurrency_total_ttc = 132 WHERE rowid = ".((int) $ids['second'])));
+		$this->assertSame(array($ids['first']), array_keys($dunning->getEmailGroup($this->savuser, $rows[$ids['first']])));
 		$this->assertSame(array($ids['other level']), array_keys($dunning->getEmailGroup($this->savuser, $rows[$ids['other level']])), 'One email per invoice at this level');
 		$this->assertSame($levels[-5], $rows[$ids['other level']]->next->rowid);
 	}
@@ -1473,6 +1509,8 @@ class DunningTest extends CommonClassTest
 		$reader->rights->facture->lire = 1;
 		$reader->rights->dunning->read = 0;
 		$this->assertSame(-1, $dunning->getInvoices($reader, dol_now()));
+		$this->assertFalse($dunning->canSend($reader), 'Sending also needs the right to read reminders');
+		$reader->rights->dunning->read = 1;
 		$external = clone $user;
 		$external->socid = $socid;
 		$this->assertSame(-1, $dunning->getInvoices($external, dol_now()));

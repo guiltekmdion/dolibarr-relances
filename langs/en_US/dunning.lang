@@ -163,3 +163,5 @@ DunningRecordedLabel=Reminder level "%s" sent outside the module
 DunningAlreadyRecorded=This level is already recorded for this invoice
 DunningRecordCall=Record a phone call
 DunningRecordCallHelp=A phone call to the customer: it goes in the history and in the agenda, the reminder level does not change.
+DunningStatementRecipientMismatch=Cannot send the statement of account: its invoices do not all have the same recipients.
+DunningStateChanged=The invoice or its recipients changed since selection; refresh the list before sending.
