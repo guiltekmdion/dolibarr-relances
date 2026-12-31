@@ -110,6 +110,7 @@ class DunningTest extends CommonClassTest
 		if (self::$activated) {
 			unActivateModule('modDunning');
 			dolibarr_del_const($db, 'DUNNING_TEMPLATES_INIT', $conf->entity);
+			dolibarr_del_const($db, 'DUNNING_TEMPLATES_INIT_DE', $conf->entity);
 			$conf->setValues($db);
 			$conf->global->MAIN_DISABLE_ALL_MAILS = 1;
 		}
@@ -1011,7 +1012,7 @@ class DunningTest extends CommonClassTest
 	}
 
 	/**
-	 * First activation: the email templates in French and English, kept when the module is enabled again,
+	 * First activation: the email templates in French, English and German, kept when the module is enabled again,
 	 * and the default levels only on a setup without levels
 	 *
 	 * @return void
@@ -1022,12 +1023,16 @@ class DunningTest extends CommonClassTest
 
 		$db = $this->savdb;
 		$count = "SELECT COUNT(rowid) as nb FROM ".$db->prefix()."c_email_templates WHERE entity = ".((int) $conf->entity)." AND module = 'dunning'";
-		$this->assertSame(6, $this->countRows($count), 'The templates created at the activation');
+		$this->assertSame(9, $this->countRows($count), 'The templates created at the activation');
 		$dunning = new Dunning($db);
 		$this->assertSame(0, $dunning->initTemplates(), 'Run again like at each activation: the templates already there are kept');
 		$this->assertTrue((bool) $db->query("DELETE FROM ".$db->prefix()."c_email_templates WHERE entity = ".((int) $conf->entity)." AND module = 'dunning' AND lang = 'en_US'"));
-		$this->assertSame(3, $dunning->initTemplates(), 'Only the missing ones');
-		$this->assertSame(6, $this->countRows($count." AND type_template = '".Dunning::TEMPLATE_TYPE."'"), 'Of the type of the module');
+		$this->assertSame(0, $dunning->initTemplates('de_DE'), 'Adding German does not restore deleted English templates');
+		$this->assertTrue((bool) $db->query("DELETE FROM ".$db->prefix()."c_email_templates WHERE entity = ".((int) $conf->entity)." AND module = 'dunning' AND lang = 'de_DE'"));
+		$this->assertSame(3, $dunning->initTemplates('de_DE'), 'Only German templates are restored when initializing that language');
+		$this->assertSame(6, $this->countRows($count));
+		$this->assertSame(3, $dunning->initTemplates(), 'Only the missing English templates');
+		$this->assertSame(9, $this->countRows($count." AND type_template = '".Dunning::TEMPLATE_TYPE."'"), 'Of the type of the module');
 
 		$reader = clone $this->savuser;
 		$reader->admin = 0;
@@ -1734,7 +1739,7 @@ class DunningTest extends CommonClassTest
 		$db = $this->savdb;
 		$p = $db->prefix();
 		$where = " WHERE entity = ".((int) $conf->entity)." AND module = 'dunning'";
-		$this->assertSame(6, $this->countRows("SELECT COUNT(rowid) as nb FROM ".$p."c_email_templates".$where." AND type_template = '".Dunning::TEMPLATE_TYPE."'"), 'Created with the type of the module');
+		$this->assertSame(9, $this->countRows("SELECT COUNT(rowid) as nb FROM ".$p."c_email_templates".$where." AND type_template = '".Dunning::TEMPLATE_TYPE."'"), 'Created with the type of the module');
 		$others = array();
 		$resql = $db->query("SELECT rowid FROM ".$p."c_email_templates WHERE active = 1 AND type_template IN ('facture_send', 'all') AND (module IS NULL OR module <> 'dunning')");
 		while ($resql && ($obj = $db->fetch_object($resql))) {

@@ -535,12 +535,16 @@ class modDunning extends DolibarrModules
 		// The email templates once (one deleted by the user does not come back), then the default levels on the first activation
 		dol_include_once('/dunning/class/dunning.class.php');
 		$dunning = new Dunning($this->db);
-		if ((!getDolGlobalInt('DUNNING_TEMPLATES_INIT') && $dunning->initTemplates() < 0) || $dunning->upgradeTemplates() < 0
+		$templatesInitialized = getDolGlobalInt('DUNNING_TEMPLATES_INIT');
+		if ((!$templatesInitialized && $dunning->initTemplates() < 0)
+			|| ($templatesInitialized && !getDolGlobalInt('DUNNING_TEMPLATES_INIT_DE') && $dunning->initTemplates('de_DE') < 0)
+			|| $dunning->upgradeTemplates() < 0
 			|| ($user instanceof User && $dunning->initDefaultLevels($user) < 0)) {	// No user when enabled from the command line
 			$this->error = $dunning->error;
 			return -1;
 		}
 		dolibarr_set_const($this->db, 'DUNNING_TEMPLATES_INIT', '1', 'chaine', 0, '', $conf->entity);
+		dolibarr_set_const($this->db, 'DUNNING_TEMPLATES_INIT_DE', '1', 'chaine', 0, '', $conf->entity);
 
 		// Permissions
 		$this->remove($options);
