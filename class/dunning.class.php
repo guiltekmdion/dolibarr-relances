@@ -2098,9 +2098,11 @@ class Dunning
 		if (!is_array($levels)) {
 			return -1;
 		}
-		$where = " FROM ".$this->db->prefix()."actioncomm as a WHERE a.entity IN (".getEntity('agenda').") AND a.elementtype = 'invoice'";
+		$where = " FROM ".$this->db->prefix()."actioncomm as a";
+		$where .= " INNER JOIN ".$this->db->prefix()."facture as fi ON fi.rowid = a.fk_element";
+		$where .= " WHERE fi.entity IN (".getEntity('invoice', 0).") AND a.entity IN (".getEntity('agenda').") AND a.elementtype = 'invoice'";
 		if (!$user->hasRight('societe', 'client', 'voir')) {	// Like getInvoices(): a sales representative only counts its customers
-			$where .= " AND EXISTS (SELECT sc.fk_soc FROM ".$this->db->prefix()."societe_commerciaux as sc WHERE sc.fk_soc = a.fk_soc AND sc.fk_user = ".((int) $user->id).")";
+			$where .= " AND EXISTS (SELECT sc.fk_soc FROM ".$this->db->prefix()."societe_commerciaux as sc WHERE sc.fk_soc = fi.fk_soc AND sc.fk_user = ".((int) $user->id).")";
 		}
 		$where .= " AND a.code LIKE '".$this->db->escape($this->db->escapeforlike(self::CODE_PREFIX).'%'.$this->db->escapeforlike(self::CODE_SENT_SUFFIX))."'";
 		$where .= " AND a.datep >= '".$this->db->idate($from)."' AND a.datep <= '".$this->db->idate($to)."'";
