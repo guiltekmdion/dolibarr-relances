@@ -1437,7 +1437,12 @@ class Dunning
 		$tpl = $this->getTemplate($level, $outputlangs, $user, (bool) $first->default_lang);
 		if (!is_object($tpl)) {
 			$langs->load('errors');
-			$this->errors[] = $refs.': '.dolPrintLabel($langs->transnoentitiesnoconv('ErrorFailedToFindEmailTemplate', $level->template_label));
+			$label = $level->template_label;
+			if ($label === '') {
+				// The template may have been deleted after selection; keep its former label for the error only.
+				$label = ($selected->next->fk_email_template == $level->fk_email_template && $selected->next->template_label !== '') ? $selected->next->template_label : (string) $level->fk_email_template;
+			}
+			$this->errors[] = $refs.': '.dolPrintLabel($langs->transnoentitiesnoconv('ErrorFailedToFindEmailTemplate', $label));
 			return 0;
 		}
 		if (!$first->default_lang && !empty($tpl->lang) && $tpl->lang != $outputlangs->defaultlang) {	// The table of the invoices in the language of the template
