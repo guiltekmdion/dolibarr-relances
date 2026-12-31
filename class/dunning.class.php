@@ -1778,7 +1778,7 @@ class Dunning
 	}
 
 	/**
-	 * Email templates of the module, French and English versions with the same label: the module sends the version in the language of the customer
+	 * Email templates of the module, localized versions with the same label: the module sends the version in the language of the customer
 	 *
 	 * @return array<array{0:string,1:string,2:int,3:string,4:string}>	Label, language, position, topic and content of each template
 	 */
@@ -1789,14 +1789,20 @@ class Dunning
 				'Bonjour,<br><br>Pour rappel, la ou les factures suivantes arrivent bientôt à échéance :<br>__DUNNING_INVOICES__<br>Total restant à payer : __DUNNING_TOTAL_REMAIN__.<br><br>Si votre règlement est déjà parti, merci de ne pas tenir compte de ce message.<br><br>Cordialement,<br>__MYCOMPANY_NAME__'),
 			array('Relances - 1 Courtoisie / Courtesy', 'en_US', 10, 'Reminder: invoice(s) due soon',
 				'Hello,<br><br>As a reminder, the following invoice(s) will soon be due:<br>__DUNNING_INVOICES__<br>Total remaining to pay: __DUNNING_TOTAL_REMAIN__.<br><br>If you have already paid, please ignore this message.<br><br>Best regards,<br>__MYCOMPANY_NAME__'),
+			array('Relances - 1 Courtoisie / Courtesy', 'de_DE', 10, 'Zahlungserinnerung: bald fällige Rechnung(en)',
+				'Guten Tag,<br><br>wir möchten Sie daran erinnern, dass die folgenden Rechnungen in Kürze fällig werden:<br>__DUNNING_INVOICES__<br>Offener Gesamtbetrag: __DUNNING_TOTAL_REMAIN__.<br><br>Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie diese Nachricht bitte als gegenstandslos.<br><br>Mit freundlichen Grüßen<br>__MYCOMPANY_NAME__'),
 			array('Relances - 2 Relance / Reminder', 'fr_FR', 20, 'Relance : factures impayées (__DUNNING_TOTAL_REMAIN__)',
 				'Bonjour,<br><br>Sauf erreur de notre part, les factures suivantes restent impayées à ce jour :<br>__DUNNING_INVOICES__<br>Total restant dû : __DUNNING_TOTAL_REMAIN__.<br><br>Merci de procéder à leur règlement dans les meilleurs délais, ou de nous indiquer la date à laquelle il interviendra. Si votre règlement est déjà parti, merci de ne pas tenir compte de ce message.<br>__DUNNING_PENALTIES_TEXT__<br><br>Cordialement,<br>__MYCOMPANY_NAME__'),
 			array('Relances - 2 Relance / Reminder', 'en_US', 20, 'Reminder: unpaid invoices (__DUNNING_TOTAL_REMAIN__)',
 				'Hello,<br><br>Unless we are mistaken, the following invoices are still unpaid:<br>__DUNNING_INVOICES__<br>Total remaining due: __DUNNING_TOTAL_REMAIN__.<br><br>Please pay them as soon as possible, or let us know when you will. If you have already paid, please ignore this message.<br>__DUNNING_PENALTIES_TEXT__<br><br>Best regards,<br>__MYCOMPANY_NAME__'),
+			array('Relances - 2 Relance / Reminder', 'de_DE', 20, 'Mahnung: offene Rechnungen (__DUNNING_TOTAL_REMAIN__)',
+				'Guten Tag,<br><br>soweit uns bekannt ist, sind die folgenden Rechnungen noch offen:<br>__DUNNING_INVOICES__<br>Offener Gesamtbetrag: __DUNNING_TOTAL_REMAIN__.<br><br>Bitte begleichen Sie die offenen Beträge so bald wie möglich oder teilen Sie uns mit, wann wir mit Ihrer Zahlung rechnen können. Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie diese Nachricht bitte als gegenstandslos.<br>__DUNNING_PENALTIES_TEXT__<br><br>Mit freundlichen Grüßen<br>__MYCOMPANY_NAME__'),
 			array('Relances - 3 Mise en demeure / Formal notice', 'fr_FR', 30, 'Mise en demeure de payer : __DUNNING_TOTAL_WITH_PENALTIES__',
 				'Madame, Monsieur,<br><br>À ce jour, les factures suivantes restent impayées :<br>__DUNNING_INVOICES__<br>Total restant dû : __DUNNING_TOTAL_REMAIN__.<br>__DUNNING_PENALTIES_TEXT__<br><br>Par la présente, nous vous mettons en demeure de régler la somme de __DUNNING_TOTAL_WITH_PENALTIES__ sous huit jours. À défaut, nous serons contraints d\'engager une procédure de recouvrement.<br><br>Veuillez agréer, Madame, Monsieur, nos salutations distinguées.<br>__MYCOMPANY_NAME__'),
 			array('Relances - 3 Mise en demeure / Formal notice', 'en_US', 30, 'Formal notice to pay: __DUNNING_TOTAL_WITH_PENALTIES__',
 				'Dear Sir or Madam,<br><br>To date, the following invoices are still unpaid:<br>__DUNNING_INVOICES__<br>Total remaining due: __DUNNING_TOTAL_REMAIN__.<br>__DUNNING_PENALTIES_TEXT__<br><br>We hereby give you formal notice to pay the sum of __DUNNING_TOTAL_WITH_PENALTIES__ within eight days. Failing that, we will have to start a debt recovery procedure.<br><br>Yours faithfully,<br>__MYCOMPANY_NAME__'),
+			array('Relances - 3 Mise en demeure / Formal notice', 'de_DE', 30, 'Letzte Mahnung: __DUNNING_TOTAL_WITH_PENALTIES__',
+				'Sehr geehrte Damen und Herren,<br><br>bis heute sind die folgenden Rechnungen noch offen:<br>__DUNNING_INVOICES__<br>Offener Gesamtbetrag: __DUNNING_TOTAL_REMAIN__.<br>__DUNNING_PENALTIES_TEXT__<br><br>Hiermit fordern wir Sie förmlich auf, den Betrag von __DUNNING_TOTAL_WITH_PENALTIES__ innerhalb von acht Tagen zu begleichen. Sollte bis dahin kein Zahlungseingang erfolgen, sehen wir uns gezwungen, ein Beitreibungsverfahren einzuleiten.<br><br>Mit freundlichen Grüßen<br>__MYCOMPANY_NAME__'),
 		);
 	}
 
@@ -1887,12 +1893,13 @@ class Dunning
 	}
 
 	/**
-	 * Create the email templates of the module that are not there yet, at each activation: a template already there is kept as the user changed it.
+	 * Create the missing email templates of the module, optionally only for a new language: an existing template is kept as the user changed it.
 	 * Checked by a query first, not by the error of the unique key (entity, label, lang), which PostgreSQL reports too late inside a transaction.
 	 *
+	 * @param	string	$lang	Language to initialize (empty = all)
 	 * @return	int		Number of templates created, <0 if KO
 	 */
-	public function initTemplates()
+	public function initTemplates($lang = '')
 	{
 		global $conf;
 
@@ -1908,8 +1915,8 @@ class Dunning
 			$existing[$obj->label.'|'.$obj->lang] = 1;
 		}
 		$nb = 0;
-		foreach ($this->getDefaultTemplates() as $template) {	// Bounded by the 6 templates of the module
-			if (isset($existing[$template[0].'|'.$template[1]])) {
+		foreach ($this->getDefaultTemplates() as $template) {	// Bounded by the default templates of the module
+			if (($lang !== '' && $template[1] !== $lang) || isset($existing[$template[0].'|'.$template[1]])) {
 				continue;
 			}
 			$sql = "INSERT INTO ".$this->db->prefix()."c_email_templates (entity, module, type_template, lang, private, label, position, enabled, active, topic, joinfiles, content)";
@@ -1943,7 +1950,7 @@ class Dunning
 			return 0;
 		}
 		$langs->load('dunning@dunning');
-		$lang = (strpos((string) $langs->defaultlang, 'fr') === 0 ? 'fr_FR' : 'en_US');
+		$lang = (strpos((string) $langs->defaultlang, 'fr') === 0 ? 'fr_FR' : (strpos((string) $langs->defaultlang, 'de') === 0 ? 'de_DE' : 'en_US'));
 		$sql = "SELECT t.rowid, t.label, (SELECT ct.rowid FROM ".$this->db->prefix()."c_type_contact as ct";
 		$sql .= " WHERE ct.element = 'facture' AND ct.source = 'external' AND ct.code = 'BILLING' AND ct.active = 1) as billing";
 		$sql .= " FROM ".$this->db->prefix()."c_email_templates as t";

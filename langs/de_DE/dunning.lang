@@ -1,0 +1,165 @@
+# Translation file
+
+#
+# Generic
+#
+
+# Module label 'ModuleDunningName'
+ModuleDunningName = Mahnwesen
+# Module description 'ModuleDunningDesc'
+ModuleDunningDesc = Zahlungserinnerungen und Mahnungen für offene Kundenrechnungen nach Mahnstufen versenden
+
+#
+# Admin page
+#
+DunningSetup = Einstellungen für das Mahnwesen
+
+#
+# About page
+#
+DunningAbout = Über das Mahnwesen
+DunningAboutPage = Infoseite zum Modul Mahnwesen
+
+
+#
+# Reminders
+#
+Dunning=Mahnwesen
+DunningJob=Mahnungen für offene Kundenrechnungen versenden
+DunningJobComment=Nächste Mahnstufe für offene Kundenrechnungen versenden (siehe Abrechnung > Mahnwesen)
+DunningLevels=Mahnstufen
+DunningNbDays=Tage nach Fälligkeitsdatum
+DunningNbDaysHelp=Bei einem negativen Wert wird die Zahlungserinnerung vor dem Fälligkeitstermin versendet.
+DunningRecipient=Empfänger (Kontakttyp, sonst E-Mail-Adresse des Geschäftspartners)
+DunningPerCustomer=Eine E-Mail pro Kunde
+DunningExcludedCategory=Kunden mit diesem Schlagwort/dieser Kategorie werden niemals gemahnt
+DunningCoreJobEnabled=Der geplante Job %s ist aktiviert: Deaktivieren Sie ihn, da Mahnungen sonst doppelt versendet werden.
+DunningErrorSameDays=Zwei Mahnstufen dürfen nicht dieselbe Tagesanzahl haben. Um die Tagesanzahl zweier Stufen zu tauschen, speichern Sie zunächst eine davon mit einer noch nicht verwendeten Tagesanzahl.
+DunningKeysHelp=Platzhalter für die E-Mail-Vorlagen der Mahnstufen: __DUNNING_LEVEL__ (Name der Mahnstufe), __DUNNING_DAYS_LATE__ (Verzugstage der ältesten Rechnung), __DUNNING_INVOICES__ (Tabelle der Rechnungen in der E-Mail, mit Zahlungslinks bei eingerichteter Online-Zahlung), __DUNNING_TOTAL_REMAIN__ (offener Gesamtbetrag), __DUNNING_PENALTIES__, __DUNNING_INDEMNITY__, __DUNNING_TOTAL_WITH_PENALTIES__ und __DUNNING_PENALTIES_TEXT__ (Verzugszinsen, Pauschale für Beitreibungskosten, Gesamtbetrag einschließlich beider Beträge und ein entsprechender Hinweis, leer, wenn nichts anfällt). Übliche Platzhalter wie __REF__ oder __ONLINE_PAYMENT_URL__ funktionieren ebenfalls. Bei einer E-Mail mit mehreren Rechnungen beziehen sich jedoch nur die Platzhalter __DUNNING_*__ auf alle Rechnungen.
+DunningLevelReached=Erreichte Mahnstufe
+DunningNextReminder=Nächste Mahnung
+DunningByHand=manuell
+DunningByHandHelp=Der geplante Job versendet diese Stufe niemals automatisch: Die Mahnung verbleibt in der Liste der zu mahnenden Kunden zur manuellen Prüfung und Versendung durch einen Benutzer
+DunningCustomersToRemind=Zu mahnende Kunden
+DunningNotReminded=Diese Rechnung wird nicht gemahnt.
+ConfirmDunningRemindNow=Mahnung %s jetzt an %s senden?
+DunningSendSummary=Eine E-Mail pro Kunde senden
+DunningInstallmentOf=Rate vom %s
+DunningInstallment=Gemahnte Rate (Zahlungsplan)
+DunningPromise=Zahlungszusage
+DunningConfirmMassAction=Diese Aktion auf die %s ausgewählten Kunden anwenden?
+DunningPromiseLabel=Zahlung zugesagt für den %s
+DunningEventLabel=Mahnstufe „%s“ per E-Mail gesendet
+DunningEmailsSent=%s E-Mail(s) für %s Rechnung(en) gesendet
+DunningErrorNotRecorded=Die E-Mail wurde gesendet, aber das Ereignis wurde nicht protokolliert (%s): Diese Mahnung wird möglicherweise erneut gesendet
+Permission231251=Mahnungen unbezahlter Rechnungen lesen
+Permission231252=Mahnungen versenden, Zahlungszusagen erfassen
+DunningDefaultLevelCourtesy=Zahlungserinnerung
+DunningDefaultLevelReminder=Mahnung
+DunningDefaultLevelNotice=Letzte Mahnung
+DunningPenaltyRate=Jährlicher Verzugszinssatz (%)
+DunningPenaltyRateHelp=Jährlicher Verzugszinssatz, berechnet auf den offenen Restbetrag für jeden Verzugstag. Leer = keine Verzugszinsen. Nur als Unternehmen erkannte Kunden (USt-IdNr. oder Unternehmenskennnummer) schulden Verzugszinsen, ausgenommen Kunden mit dem unten ausgewählten Schlagwort.
+DunningFixedIndemnity=Pauschale für Beitreibungskosten pro überfälliger Rechnung
+DunningFixedIndemnityHelp=Fester Betrag, der einmalig zu jeder noch offenen, überfälligen Rechnung hinzukommt. Leer = keine Pauschale.
+DunningNoPenaltyCategory=Für Kunden mit diesem Schlagwort/dieser Kategorie fallen keine Verzugszinsen oder Beitreibungskostenpauschalen an.
+DunningPenalties=Verzugszinsen
+DunningIndemnity=Beitreibungskostenpauschale
+DunningPenaltiesDays=%s Tage in Verzug
+DunningPenaltiesTextPenalties=Verzugszinsen in Höhe von %s (jährlicher Zinssatz von %s %%)
+DunningPenaltiesTextIndemnity=eine Pauschale für Beitreibungskosten in Höhe von %s
+DunningPenaltiesText=Gemäß Artikel L441-10 des französischen Handelsgesetzbuchs (Code de commerce) sind folgende Beträge fällig: %s. Insgesamt sind %s zu zahlen.
+DunningPenaltiesTextOne=Gemäß Artikel L441-10 des französischen Handelsgesetzbuchs (Code de commerce) wird Folgendes fällig: %s. Insgesamt sind %s zu zahlen.
+DunningCreatePenaltyInvoice=Rechnung über Verzugskosten erstellen
+DunningConfirmPenaltyInvoice=Einen Rechnungsentwurf über %s für die Verzugszinsen und die Beitreibungskostenpauschale dieser Rechnung erstellen?
+DunningPenaltyLine=Verzugszinsen für Rechnung %s (%s Tage, jährlicher Zinssatz %s %%)
+DunningIndemnityLine=Pauschale für Beitreibungskosten der Rechnung %s
+DunningPenaltyInvoiceEvent=Rechnung über Verzugskosten %s erstellt
+DunningPenaltyInvoiceExists=Für diese Rechnung existiert bereits eine Rechnung über Verzugskosten.
+DunningNoPenalty=Für diese Rechnung fallen keine Verzugszinsen oder Beitreibungskostenpauschalen an.
+DunningKeyLevel=Name der Mahnstufe
+DunningKeyDaysLate=Verzugstage der ältesten Rechnung
+DunningKeyInvoices=Tabelle der unbezahlten Rechnungen, mit Zahlungslinks falls Online-Zahlung eingerichtet ist
+DunningKeyTotalRemain=Offener Gesamtbetrag
+DunningKeyPenalties=Verzugszinsen
+DunningKeyIndemnity=Pauschale für Beitreibungskosten
+DunningKeyTotalWithPenalties=Zu zahlender Gesamtbetrag einschließlich Verzugszinsen und Beitreibungskostenpauschale
+DunningKeyPenaltiesText=Hinweis zu Verzugszinsen und Beitreibungskostenpauschale (leer, wenn nichts anfällt)
+DunningJoinNotice=PDF-Anhang
+DunningJoinNoticeHelp=Fügt der E-Mail die letzte Mahnung für die betreffenden Rechnungen (mit den fälligen Verzugskosten und der Bankverbindung) oder den Kontoauszug des Kunden (alle offenen Rechnungen nach Fälligkeit) hinzu. Das Dokument wird auch im Reiter „Dokumente“ des Kunden gespeichert.
+DunningPromiseAmount=Zugesagter Betrag
+DunningPromiseKept=eingehalten
+DunningPromiseNotkept=nicht eingehalten
+DunningPromisePending=ausstehend
+DunningNoticeModel=Letzte Mahnung (Modul Mahnwesen): überfällige Rechnungen des Kunden und fällige Verzugskosten
+DunningNoticeNoLateInvoice=Dieser Kunde hat keine überfälligen Rechnungen
+DunningNoticeFile=zahlungsaufforderung
+DunningNoticeSubject=Letzte Mahnung – Zahlungsaufforderung
+DunningNoticeIntro=Sehr geehrte Damen und Herren,<br><br>trotz unserer bisherigen Mahnungen sind die folgenden Rechnungen noch offen:
+DunningNoticeTotal=Offener Gesamtbetrag: %s.
+DunningNoticeBody=Hiermit fordern wir Sie förmlich auf, den Betrag von %s innerhalb von acht Tagen nach Erhalt dieses Schreibens zu begleichen. Sollte bis dahin kein Zahlungseingang erfolgen, sehen wir uns gezwungen, ohne weitere Ankündigung ein Inkassoverfahren einzuleiten.
+DunningNoticeClosing=Mit freundlichen Grüßen
+DunningAgingNotDue=Nicht fällig
+DunningAging30=1–30 Tage überfällig
+DunningAging60=31–60 Tage überfällig
+DunningAging90=61–90 Tage überfällig
+DunningAgingMore=Über 90 Tage überfällig
+DunningStatementModel=Kontoauszug (Modul Mahnwesen): alle offenen Rechnungen des Kunden nach Alter sortiert
+DunningStatementNoInvoice=Dieser Kunde hat keine offenen Rechnungen
+DunningStatementFile=kontoauszug
+DunningStatementSubject=Kontoauszug – Offene Posten
+DunningStatementIntro=Sehr geehrte Damen und Herren,<br><br>hier erhalten Sie den Kontoauszug mit Ihren noch offenen Rechnungen.
+DunningStatementClosing=Bitte prüfen Sie den Auszug und teilen Sie uns etwaige Unstimmigkeiten mit.<br><br>Mit freundlichen Grüßen
+DunningPenaltiesColumn=Verzugszinsen und Beitreibungskostenpauschale
+DunningStatistics=Statistiken
+DunningStatsHelp=Im Jahr versendete Mahnungen, nach Monaten. Innerhalb von 30 Tagen bezahlt: Zahlungen, die spätestens 30 Tage nach einer Mahnung eingegangen sind (jede Zahlung wird einmal der letzten vorangegangenen Mahnung zugeordnet). Durchschnittliche Dauer: Zeitraum von der ersten Mahnung einer Rechnung bis zur vollständigen Bezahlung (Anzahl der vollständig bezahlten Rechnungen in Klammern).
+DunningStatsByMonth=Mahnungen nach Monat
+DunningStatsReminders=Versendete Mahnungen
+DunningStatsInvoices=Gemahnte Rechnungen
+DunningStatsPaid30=Innerhalb von 30 Tagen bezahlt
+DunningStatsDelay=Durchschnittliche Dauer bis zur vollständigen Zahlung (Tage)
+DunningStatsByLevel=Nach Mahnstufe
+DunningTemplateType=Mahnwesen (Modul Mahnwesen)
+DunningErrorNoPdf=Das PDF der Rechnung wurde nicht gefunden (%s): Die E-Mail wurde ohne dieses PDF gesendet.
+DunningDaysLate=Tage überfällig
+DunningPayOnline=Klicken Sie auf eine Rechnungsnummer, um diese online zu bezahlen.
+DunningDirectDebitInProgress=(Lastschrifteinzug läuft)
+DunningDirectDebitNoTransfer=Rechnungen mit laufendem Lastschrifteinzug werden automatisch von Ihrer Bank abgebucht: Bitte überweisen Sie diese nicht manuell.
+DunningErrorInstallments=Die Zahlungspläne (Modul Zahlungspläne) können nicht gelesen werden, es wird nichts gemahnt: %s
+DunningNoticeIntroFirst=Sehr geehrte Damen und Herren,<br><br>die folgenden Rechnungen sind noch unbezahlt:
+DunningCreditAvailable=Ihnen stehen Gutschriften und Rabatte zur Verfügung, die Sie von Ihrer Zahlung abziehen können: %s.
+DunningCreditNotesOpen=%s Gutschrift(en) zu Ihren Gunsten wurden noch nicht verrechnet.
+DunningCustomerCredit=Für den Kunden verfügbare Rabatte/Guthaben: %s.
+DunningCustomerCreditNotes=%s freigegebene Stornorechnung(en), noch nicht in einen Rabatt umgewandelt: Bitte vor der Mahnung prüfen.
+DunningExcludeCustomer=Kunden vom Mahnwesen ausschließen
+DunningConfirmMassSend=Fällige Mahnungen für %s Rechnung(en) (Gesamtbetrag %s) an die %s ausgewählten Kunden senden? Mahnstufen mit manuellem Versand (z. B. letzte Mahnung) werden übersprungen; bitte versenden Sie diese direkt über den Reiter „Mahnwesen“ der jeweiligen Rechnung.
+DunningConfirmMassPromise=Eine Zahlungszusage für alle offenen Rechnungen der %s ausgewählten Kunden erfassen?
+DunningConfirmMassExclude=Die %s ausgewählten Kunden vom Mahnwesen ausschließen? Alle aktuellen und zukünftigen Rechnungen dieser Kunden werden nicht mehr gemahnt, bis das Schlagwort auf der Kundenkarte entfernt wird.
+DunningJobDisabled=Der geplante Job des Moduls ist deaktiviert: Es erfolgt kein automatischer Versand; Mahnungen werden manuell über diese Liste oder über den Reiter der jeweiligen Rechnung versendet.
+DunningAmountReminded=Gemahnter Betrag
+DunningListHelp=Arbeitsliste: Enthält nur Rechnungen im Mahnprozess (eine Mahnstufe wurde versendet oder ist fällig, oder es liegt eine Zahlungszusage vor). Strittige Rechnungen, ausgeschlossene Kunden, laufende Lastschriften sowie Rechnungen, die die erste Mahnstufe noch nicht erreicht haben, fehlen in dieser Liste. Sie ist keine Altersstrukturliste aller offenen Rechnungen.
+DunningExcludedEvent=Kunde vom Mahnwesen ausgeschlossen (Schlagwort %s)
+DunningAlsoInvoices=Dieselbe E-Mail enthält außerdem die Rechnungen %s.
+DunningBeforeFirstRun=vor dem ersten Lauf des geplanten Jobs erreicht: manueller Versand erforderlich
+DunningJobOff=geplanter Job deaktiviert: manueller Versand erforderlich
+DunningOpenDispute=Reklamation/Klärungsfall eröffnen (keine weiteren Mahnungen für diese Rechnung)
+DunningReasonNotToPay=Für diese Rechnung ist keine Mahnung erforderlich: Entwurf, bezahlt, aufgegeben, Stornorechnung oder kein offener Restbetrag.
+DunningReasonDispute=Für diese Rechnung liegt ein offener Klärungsfall vor: Sie wird nicht gemahnt.
+DunningCloseDispute=Klärungsfall schließen
+DunningReasonDirectDebit=Eine Lastschriftanforderung wartet seit dem %s (%s Tage): Der Betrag wird per Bankeinzug eingezogen, daher keine Mahnung. Löschen Sie die Anforderung, falls sie hinfällig ist.
+DunningSeeDirectDebits=Lastschriftanforderungen anzeigen
+DunningReasonExcluded=Der Kunde hat das Schlagwort %s und wird niemals gemahnt. Entfernen Sie das Schlagwort auf der Kundenkarte, um ihn wieder zu mahnen.
+DunningSeeCustomer=Kundenkarte öffnen
+DunningReasonNoLevel=Es ist keine Mahnstufe eingerichtet.
+DunningTemplates=E-Mail-Vorlagen für das Mahnwesen
+DunningTemplatesHelp=Das Modul verwendet ausschließlich eigene Vorlagen: solche, die es erstellt hat, und solche, die ein Administrator unten übernommen hat. Ist für einen Kunden eine Sprache hinterlegt, verwendet das Modul die gleich benannte Modulvorlage in dieser Sprache, sonst die Vorlage der Mahnstufe. Um eine Sprache oder Vorlage hinzuzufügen, erstellen Sie diese unter Start > Einstellungen > E-Mail > E-Mail-Vorlagen mit dem Typ „%s“ und übernehmen Sie sie anschließend hier. Eine von einem Benutzer erstellte Vorlage wird erst nach der Übernahme verwendet, damit niemand unbefugt den Text der an Kunden versendeten E-Mails ändern kann.
+DunningTemplateSent=Wird vom Modul verwendet
+DunningTemplateOwner=erstellt von %s
+DunningAdoptTemplate=Übernehmen
+DunningTemplateNotAdoptable=Diese Vorlage kann nicht übernommen werden: Sie muss öffentlich sein, den Modultyp besitzen und darf noch nicht übernommen worden sein.
+DunningTemplateNotModule=Diese Vorlage gehört nicht zum Modul und wird niemals versendet. Wählen Sie eine Modulvorlage aus oder übernehmen Sie diese Vorlage in der untenstehenden Liste.
+DunningRecordReminder=Bereits erfolgte Mahnung erfassen
+DunningRecordReminderHelp=Eine außerhalb des Moduls erfolgte Mahnung (manuell, telefonisch, per Post): Es wird nichts versendet. Der Mahnprozess wird mit der nächsten Stufe fortgesetzt.
+DunningRecordedLabel=Mahnstufe „%s“ außerhalb des Moduls versendet
+DunningAlreadyRecorded=Diese Mahnstufe ist für diese Rechnung bereits erfasst
+DunningRecordCall=Telefonat erfassen
+DunningRecordCallHelp=Ein Telefonat mit dem Kunden: Es wird in der Historie und im Kalender erfasst, die Mahnstufe bleibt unverändert.

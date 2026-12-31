@@ -17,7 +17,7 @@ The module sends reminder emails for the unpaid customer invoices, level after l
 - **Credits of the customer**: the formal notice and the statement give the discounts and the credit notes not used yet.
 - **Customers never reminded**: a tag/category chosen in the setup (needs the module Tags/Categories).
 - **Home page**: a line "Customers to remind" in the Invoices block, which opens the list filtered on them.
-- **Ready to use**: at the first activation, 3 email templates in French and English (courtesy, reminder, formal notice) and 3 levels (3 days before the due date, 15 days after with one email per customer, 30 days after by hand).
+- **Ready to use**: at the first activation, 3 email templates in French, English and German (courtesy, reminder, formal notice) and 3 levels (3 days before the due date, 15 days after with one email per customer, 30 days after by hand).
 - **Late penalties and recovery indemnity** (France, between companies): annual rate and fixed indemnity in the setup, computed for each late invoice, shown in the emails and on the tab of the invoice; a button prepares a separate draft invoice of them.
 - **Invoices paid in several times**: with the free module [Payment schedules](https://github.com/guiltekmdion/dolibarr-echeances), an invoice with a schedule is reminded installment by installment (the oldest unpaid one, for the amount due), the levels start again from the first one at each new installment, the penalties run from the date of each installment. Payment schedules 1.1.0 or later (technical name `installments`).
 - **Direct debits**: no reminder while the direct debit request waits or its order is not credited (with a payment schedule, the request of the installment reminded); no level before the due date for an invoice or an installment paid by direct debit (the bank takes the money that day). After a rejection, the reminders go on.
@@ -63,6 +63,8 @@ Dolibarr 24.0 or later, with the modules Customer invoices, Scheduled jobs and A
 After an update of the module, disable it and enable it again: **required**, the pages of the module fail until then. The new columns, templates and settings are added; your levels, templates and the date of the first run of the job are kept.
 
 From 1.5 to 1.6: the activation gives the templates of the module their own type, and replaces the texts of the templates "1 Courtesy" and "3 Formal notice" by the new ones only if you did not change them. Between the update of the files and the activation, the reminders keep their templates. A template of Relances chosen in a reminder job of Dolibarr is no longer found by this job: give it one of your own templates. A level set on a template that is not of the module (a template of the invoices, for example) gets a copy of it, named "… (Relances N)", which becomes a template of the module; the original template is not changed.
+
+When German support is first activated on an existing installation, only the missing German default templates are added. Existing templates and levels are not replaced. The legal wording of the late-payment penalties still refers to French law.
 
 ## Setup
 

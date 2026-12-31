@@ -17,7 +17,7 @@ Le module envoie les emails de relance des factures clients impayées, niveau ap
 - **Crédits du client** : la mise en demeure et le relevé donnent les réductions et les avoirs pas encore utilisés.
 - **Clients jamais relancés** : un tag/catégorie choisi dans la configuration (module Tags/Catégories).
 - **Page d'accueil** : une ligne « Clients à relancer » dans le bloc Factures, qui ouvre la liste filtrée.
-- **Prêt à l'emploi** : à la première activation, 3 modèles d'email en français et en anglais (courtoisie, relance, mise en demeure) et 3 niveaux (3 jours avant l'échéance, 15 jours après avec un email par client, 30 jours après à la main).
+- **Prêt à l'emploi** : à la première activation, 3 modèles d'email en français, anglais et allemand (courtoisie, relance, mise en demeure) et 3 niveaux (3 jours avant l'échéance, 15 jours après avec un email par client, 30 jours après à la main).
 - **Pénalités de retard et indemnité de recouvrement** (France, entre professionnels) : taux annuel et indemnité forfaitaire dans la configuration, calculés pour chaque facture en retard, affichés dans les emails et dans l'onglet de la facture ; un bouton prépare une facture brouillon séparée.
 - **Factures payées en plusieurs fois** : avec le module gratuit [Échéances](https://github.com/guiltekmdion/dolibarr-echeances), une facture à échéancier est relancée échéance par échéance (la plus ancienne impayée, pour le montant dû), les niveaux repartent du premier à chaque nouvelle échéance, les pénalités courent depuis la date de chaque échéance. Échéances 1.1.0 ou plus (nom technique `installments`).
 - **Prélèvements** : aucune relance tant que la demande de prélèvement attend ou que son bon n'est pas crédité (avec un échéancier, la demande de l'échéance relancée) ; aucun niveau avant l'échéance pour une facture ou une échéance réglée par prélèvement (la banque prélève ce jour-là). Après un rejet, les relances reprennent.
@@ -63,6 +63,8 @@ Dolibarr 24.0 ou plus, avec les modules Factures clients, Travaux planifiés et 
 Après une mise à jour du module, le désactiver puis le réactiver : **obligatoire**, les pages du module sont en erreur tant que ce n'est pas fait. Les nouvelles colonnes, les modèles et les réglages sont ajoutés ; vos niveaux, vos modèles et la date du premier passage de la tâche sont gardés.
 
 De la 1.5 à la 1.6 : l'activation donne aux modèles du module leur propre type, et remplace les textes des modèles « 1 Courtoisie » et « 3 Mise en demeure » par les nouveaux seulement si vous ne les avez pas changés. Entre la mise à jour des fichiers et l'activation, les relances gardent leurs modèles. Un modèle de Relances choisi dans une tâche de relance de Dolibarr n'est plus trouvé par cette tâche : donnez-lui un de vos modèles. Un niveau réglé sur un modèle qui n'est pas de Relances (un modèle de factures, par exemple) reçoit une copie de ce modèle, nommée « … (Relances N) », qui devient un modèle du module ; le modèle d'origine ne change pas.
+
+À la première activation après l'ajout de l’allemand, seuls les modèles allemands manquants sont ajoutés aux installations existantes. Les modèles et niveaux existants ne sont pas remplacés. Le texte relatif aux pénalités de retard continue de faire référence au droit français.
 
 ## Configuration
 
